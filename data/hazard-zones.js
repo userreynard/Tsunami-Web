@@ -1,7 +1,4 @@
-/**
- * Basis Data Zona Kerentanan Tsunami Pesisir (InaRISK BNPB)
- * dan Tempat Evakuasi Sementara (TES) Indonesia
- */
+// Data statis zona kerentanan pesisir (InaRISK) dan lokasi Tempat Evakuasi Sementara (TES)
 window.TSUNAMI_HAZARD_DATA = {
   zones: [
     {

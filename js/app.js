@@ -1,11 +1,7 @@
-/**
-
- * Tsunami Indonesia - Main Application Logic (Multi-Page Ready)
-=
- */
+// Kontroler UI utama (beranda, peta, katalog, mitigasi, navigasi)
 
 document.addEventListener('DOMContentLoaded', async () => {
-  // 1. Inisialisasi Peta (jika elemen #map ada di halaman)
+  // Inisialisasi peta jika elemen #map tersedia
   const mapElement = document.getElementById('map');
   let mapController = null;
   if (mapElement && typeof TsunamiMapController !== 'undefined') {
@@ -14,21 +10,23 @@ document.addEventListener('DOMContentLoaded', async () => {
     mapController.initMap();
   }
 
-  // 2. State Aplikasi
+  // State aplikasi
   const state = {
     events: [],
     filteredEvents: [],
     bmkgAlert: null,
     userLocation: null,
     activeRegionFilter: 'all',
+    activeCauseFilter: 'all',
     searchQuery: '',
     pageSize: 9,
     page: 1
   };
 
-  // Elemen DOM (bisa ada atau tidak tergantung halaman)
+  // Referensi elemen DOM
   const eventListContainer = document.getElementById('event-list-container');
   const searchInput = document.getElementById('search-input');
+  const causeFilter = document.getElementById('cause-filter');
   const regionFilters = document.querySelectorAll('.filter-btn');
   const bmkgStatusCard = document.getElementById('bmkg-live-card');
   const loadMoreBtn = document.getElementById('load-more-btn');
@@ -36,16 +34,14 @@ document.addEventListener('DOMContentLoaded', async () => {
   const paginationContainer = document.getElementById('pagination-container');
   const paginationInfo = document.getElementById('pagination-info');
 
-  // Indikator Statistik
+  // Elemen statistik beranda
   const statTotalEvents = document.getElementById('stat-total-events');
   const statIndonesiaEvents = document.getElementById('stat-indonesia-events');
   const statMaxWave = document.getElementById('stat-max-wave');
 
-  // ==========================================
-  // 3. PENGAMBILAN DATA (API LIVE & CACHED)
-  // ==========================================
+  // Pengambilan data BMKG & NOAA
   try {
-    // A. Ambil data BMKG InaTEWS Terkini
+    // Ambil status gempa terkini BMKG
     if (window.TsunamiAPI && typeof window.TsunamiAPI.fetchBmkgLatestAlert === 'function') {
       state.bmkgAlert = await window.TsunamiAPI.fetchBmkgLatestAlert();
       if (state.bmkgAlert) {
@@ -54,7 +50,7 @@ document.addEventListener('DOMContentLoaded', async () => {
       }
     }
 
-    // B. Ambil data kejadian tsunami (NOAA & Arsip Terverifikasi)
+    // Ambil dataset tsunami (lokal + NOAA live)
     if (window.TsunamiAPI && typeof window.TsunamiAPI.loadAllTsunamiEvents === 'function') {
       state.events = await window.TsunamiAPI.loadAllTsunamiEvents((status) => {
         const countEl = document.getElementById('search-result-count');
@@ -72,13 +68,11 @@ document.addEventListener('DOMContentLoaded', async () => {
     updateStatistics();
     applyFilterAndSearch();
 
-    // Cek parameter URL untuk fokus peta otomatis (misal: ?lat=-0.78&lng=116.92 atau ?focus=bmkg)
+    // Cek query parameter URL untuk fokus peta
     handleUrlParameters();
   }
 
-  // ==========================================
-  // 4. PERHITUNGAN STATISTIK
-  // ==========================================
+  // Hitung statistik ringkas beranda
   function updateStatistics() {
     if (!statTotalEvents && !statIndonesiaEvents && !statMaxWave) return;
 
@@ -87,13 +81,11 @@ document.addEventListener('DOMContentLoaded', async () => {
 
     if (statTotalEvents) statTotalEvents.textContent = total.toLocaleString('id-ID');
     if (statIndonesiaEvents) statIndonesiaEvents.textContent = indoEvents.length.toLocaleString('id-ID');
-    // Rekor gelombang tertinggi di Indonesia adalah letusan Anak Krakatau 2018 (85 meter di tebing Pulau Rakata)
+    // Rekor run-up tertinggi Indonesia: Anak Krakatau 2018 (85 m di Pulau Rakata)
     if (statMaxWave) statMaxWave.textContent = '85 m (Krakatau 2018)';
   }
 
-  // ==========================================
-  // 5. TAMPILAN BANNER BMKG INATEWS
-  // ==========================================
+  // Render kartu status gempa BMKG
   function renderBmkgAlert(gempa) {
     if (!bmkgStatusCard || !gempa) return;
 
@@ -167,9 +159,23 @@ document.addEventListener('DOMContentLoaded', async () => {
     `;
   }
 
-  // ==========================================
-  // 6. FILTER & PENCARIAN
-  // ==========================================
+  // Filter wilayah, jenis pemicu & pencarian teks
+  const CAUSE_FILTER_CODES = {
+    earthquake: new Set([1, 2]),
+    'earthquake-landslide': new Set([3]),
+    volcanic: new Set([4, 5, 6, 7]),
+    landslide: new Set([8]),
+    meteo: new Set([9]),
+    other: new Set([0, 10, 11])
+  };
+
+  function matchesCauseFilter(event, filterValue) {
+    if (!filterValue || filterValue === 'all') return true;
+    const code = (event.causeCode !== null && event.causeCode !== undefined) ? Number(event.causeCode) : 0;
+    const allowedCodes = CAUSE_FILTER_CODES[filterValue];
+    return allowedCodes ? allowedCodes.has(code) : true;
+  }
+
   function applyFilterAndSearch() {
     let result = state.events;
 
@@ -181,10 +187,15 @@ document.addEventListener('DOMContentLoaded', async () => {
       result = result.filter(e => parseFloat(e.maxWaterHeight) >= 3.0);
     }
 
+    if (state.activeCauseFilter !== 'all') {
+      result = result.filter(e => matchesCauseFilter(e, state.activeCauseFilter));
+    }
+
     if (state.searchQuery.trim() !== '') {
       const q = state.searchQuery.toLowerCase().trim();
       result = result.filter(e => {
         return (e.locationName && e.locationName.toLowerCase().includes(q)) ||
+               (e.rawLocationName && e.rawLocationName.toLowerCase().includes(q)) ||
                (e.country && e.country.toLowerCase().includes(q)) ||
                (e.fullDateIndo && e.fullDateIndo.toLowerCase().includes(q)) ||
                (e.year && String(e.year).includes(q)) ||
@@ -216,6 +227,13 @@ document.addEventListener('DOMContentLoaded', async () => {
     });
   }
 
+  if (causeFilter) {
+    causeFilter.addEventListener('change', (e) => {
+      state.activeCauseFilter = e.target.value || 'all';
+      applyFilterAndSearch();
+    });
+  }
+
   regionFilters.forEach(btn => {
     btn.addEventListener('click', () => {
       regionFilters.forEach(b => {
@@ -230,9 +248,7 @@ document.addEventListener('DOMContentLoaded', async () => {
     });
   });
 
-  // ==========================================
-  // 7. RENDER DAFTAR KATALOG KEJADIAN TSUNAMI (PAGINASI SLIDE 1 2 3 4 5)
-  // ==========================================
+  // Render daftar kartu katalog per halaman
   function renderEventList() {
     if (!eventListContainer) return;
 
@@ -343,9 +359,7 @@ document.addEventListener('DOMContentLoaded', async () => {
     renderPagination(totalPages, state.page, startIndex, endIndex, totalItems);
   }
 
-  // ==========================================
-  // RENDER TOMBOL KOTAK PAGINASI (1 2 3 4 5...)
-  // ==========================================
+  // Render tombol paginasi katalog
   function renderPagination(totalPages, currentPage, startIndex, endIndex, totalItems) {
     if (!paginationContainer) return;
 
@@ -360,7 +374,7 @@ document.addEventListener('DOMContentLoaded', async () => {
 
     let buttonsHtml = '';
 
-    // Tombol Sebelumnya
+    // Tombol sebelumnya
     if (currentPage > 1) {
       buttonsHtml += `
         <button onclick="window.appGoToPage(${currentPage - 1})" class="ele-btn ele-btn-secondary px-3 py-2 text-xs font-bold gap-1 shadow-xs min-h-[38px] hover:border-sky-500 hover:text-sky-400" aria-label="Halaman Sebelumnya">
@@ -377,7 +391,7 @@ document.addEventListener('DOMContentLoaded', async () => {
       `;
     }
 
-    // Nomor Halaman (Kotak Angka 1 2 3 4 5...)
+    // Daftar nomor halaman
     const pages = [];
     if (totalPages <= 7) {
       for (let i = 1; i <= totalPages; i++) pages.push(i);
@@ -409,7 +423,7 @@ document.addEventListener('DOMContentLoaded', async () => {
       }
     });
 
-    // Tombol Selanjutnya
+    // Tombol selanjutnya
     if (currentPage < totalPages) {
       buttonsHtml += `
         <button onclick="window.appGoToPage(${currentPage + 1})" class="ele-btn ele-btn-secondary px-3 py-2 text-xs font-bold gap-1 shadow-xs min-h-[38px] hover:border-sky-500 hover:text-sky-400" aria-label="Halaman Berikutnya">
@@ -429,14 +443,14 @@ document.addEventListener('DOMContentLoaded', async () => {
     paginationContainer.innerHTML = buttonsHtml;
   }
 
-  // Handler Berpindah Halaman Slide
+  // Pindah halaman paginasi
   window.appGoToPage = (targetPage) => {
     const totalPages = Math.max(1, Math.ceil(state.filteredEvents.length / state.pageSize));
     if (targetPage < 1 || targetPage > totalPages) return;
     state.page = targetPage;
     renderEventList();
 
-    // Scroll halus kembali ke bagian atas katalog arsip
+    // Scroll ke bagian atas daftar katalog
     const anchor = document.getElementById('event-list-container') || document.getElementById('search-result-count');
     if (anchor) {
       const yOffset = -90;
@@ -445,9 +459,7 @@ document.addEventListener('DOMContentLoaded', async () => {
     }
   };
 
-  // ==========================================
-  // 8. CHECKLIST TAS SIAGA BENCANA
-  // ==========================================
+  // Checklist tas siaga bencana (simpan progres ke localStorage)
   const bagCheckboxes = document.querySelectorAll('.bag-check');
   const bagProgress = document.getElementById('bag-progress-bar');
   const bagProgressText = document.getElementById('bag-progress-text');
@@ -485,9 +497,7 @@ document.addEventListener('DOMContentLoaded', async () => {
     updateBagProgress();
   }
 
-  // ==========================================
-  // 9. MODAL DETAIL KEJADIAN
-  // ==========================================
+  // Modal rincian kejadian tsunami
   window.appShowDetailModal = function (eventId) {
     const event = state.events.find(e => String(e.id) === String(eventId));
     if (!event) return;
@@ -581,16 +591,14 @@ document.addEventListener('DOMContentLoaded', async () => {
     if (e.key === 'Escape') window.appCloseModal();
   });
 
-  // ==========================================
-  // 10. NAVIGASI GEOSPASIAL ANTAR HALAMAN
-  // ==========================================
+  // Navigasi peta antar halaman
   window.appFlyToEvent = function (lat, lng, id) {
     const mapSection = document.getElementById('map-section');
     if (mapSection && mapController) {
       mapSection.scrollIntoView({ behavior: 'smooth' });
       mapController.flyToEvent(lat, lng, 7);
     } else {
-      // Jika di halaman lain (misal katalog), arahkan ke peta.html
+      // Arahkan ke peta.html jika dipanggil dari halaman lain
       window.location.href = `peta.html?lat=${lat}&lng=${lng}${id ? '&id=' + id : ''}`;
     }
   };
@@ -614,11 +622,9 @@ document.addEventListener('DOMContentLoaded', async () => {
     }
   };
 
-  // ==========================================
-  // 11. FITUR GEOLOKASI: CEK JARAK KE EPISENTRUM BMKG
-  // ==========================================
+  // Hitung jarak pengguna ke episentrum gempa BMKG
   function calculateHaversineDistance(lat1, lon1, lat2, lon2) {
-    const R = 6371; // Radius bumi dalam kilometer
+    const R = 6371; // Radius bumi (km)
     const dLat = (lat2 - lat1) * Math.PI / 180;
     const dLon = (lon2 - lon1) * Math.PI / 180;
     const a = 
@@ -754,7 +760,7 @@ document.addEventListener('DOMContentLoaded', async () => {
     }
   }
 
-  // Navigasi Mobile Menu
+  // Toggle menu mobile
   const mobileMenuBtn = document.getElementById('mobile-menu-btn');
   const mobileMenu = document.getElementById('mobile-menu');
   if (mobileMenuBtn && mobileMenu) {
@@ -763,7 +769,7 @@ document.addEventListener('DOMContentLoaded', async () => {
     });
   }
 
-  // Registrasi Progressive Web App (PWA) Service Worker
+  // Registrasi Service Worker PWA
   if ('serviceWorker' in navigator) {
     window.addEventListener('load', () => {
       navigator.serviceWorker.register('/sw.js')

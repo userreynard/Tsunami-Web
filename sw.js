@@ -1,17 +1,15 @@
-const CACHE_NAME = 'tsunami-id-v2';
+const CACHE_NAME = 'tsunami-id-v3';
 const STATIC_ASSETS = [
   '/',
   '/index.html',
   '/peta.html',
   '/katalog.html',
-  '/simulasi.html',
   '/mitigasi.html',
   '/kontak.html',
   '/css/style.css',
   '/js/api.js',
   '/js/app.js',
   '/js/map.js',
-  '/js/simulasi.js',
   '/data/tsunamis.js',
   '/data/hazard-zones.js',
   '/manifest.json',
@@ -20,7 +18,7 @@ const STATIC_ASSETS = [
   '/assets/icon-512.png'
 ];
 
-// Install: Cache all static app shell assets
+// Cache aset statis saat instalasi Service Worker
 self.addEventListener('install', (event) => {
   event.waitUntil(
     caches.open(CACHE_NAME).then((cache) => {
@@ -29,7 +27,7 @@ self.addEventListener('install', (event) => {
   );
 });
 
-// Activate: Clean up older caches
+// Hapus cache versi lama saat aktivasi
 self.addEventListener('activate', (event) => {
   event.waitUntil(
     caches.keys().then((keys) => {
@@ -40,11 +38,11 @@ self.addEventListener('activate', (event) => {
   );
 });
 
-// Fetch: Network-first for dynamic APIs (/api/bmkg, /api/noaa), Cache-first with network fallback for static files
+// Strategi fetch: network-first untuk /api/* dan cache-first untuk aset statis
 self.addEventListener('fetch', (event) => {
   const requestUrl = new URL(event.request.url);
 
-  // Jika permintaan API (/api/bmkg atau /api/noaa): Coba jaringan terlebih dahulu, simpan ke cache
+  // Endpoint API: utamakan jaringan lalu simpan ke cache
   if (requestUrl.pathname.startsWith('/api/')) {
     event.respondWith(
       fetch(event.request)
@@ -60,11 +58,10 @@ self.addEventListener('fetch', (event) => {
     return;
   }
 
-  // Untuk aset statis (HTML, CSS, JS, Gambar): Cache-first dengan network fallback
+  // Aset statis: pakai cache dulu sambil update di background
   event.respondWith(
     caches.match(event.request).then((cachedResponse) => {
       if (cachedResponse) {
-        // Ambil versi terbaru di background jika ada jaringan (Stale-While-Revalidate)
         fetch(event.request)
           .then((networkResponse) => {
             if (networkResponse && networkResponse.status === 200) {
@@ -83,7 +80,7 @@ self.addEventListener('fetch', (event) => {
         caches.open(CACHE_NAME).then((cache) => cache.put(event.request, responseClone));
         return networkResponse;
       }).catch(() => {
-        // Jika offline dan membuka navigasi, arahkan ke index.html yang sudah dicache
+        // Fallback ke index.html saat navigasi offline
         if (event.request.mode === 'navigate') {
           return caches.match('/index.html');
         }

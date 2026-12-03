@@ -1,7 +1,4 @@
-/**
- * Vercel Serverless Function: Proxy API NOAA NCEI Tsunami Hazard
- * Endpoint: /api/noaa
- */
+// Serverless proxy untuk API katalog tsunami NOAA NCEI (/api/noaa)
 const https = require('https');
 
 module.exports = (req, res) => {
@@ -17,8 +14,7 @@ module.exports = (req, res) => {
     return;
   }
 
-  // Teruskan query parameter jika ada, atau gunakan default Indonesia dari tahun 1900 ke atas
-  // (Menggunakan minYear=1900 memastikan peristiwa modern 2018 Palu, Krakatau, dll. tidak terpotong oleh batas 200 data tertua)
+  // Teruskan query parameter atau default ke Indonesia mulai tahun 1900 agar tidak terpotong batas 200 data
   const incomingUrl = new URL(req.url || '', 'http://localhost');
   const params = incomingUrl.searchParams;
 

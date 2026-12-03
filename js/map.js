@@ -1,9 +1,4 @@
-/**
- * ============================================================================
- * Tsunami Indonesia - Map Controller (Leaflet.js)
- * Tema: Biru Cerah & Putih Solid (Bersih, Human-Crafted, Bebas Watermark)
- * ============================================================================
- */
+// Kontroler peta interaktif Leaflet.js
 
 class TsunamiMapController {
   constructor(mapContainerId = 'map') {
@@ -20,9 +15,7 @@ class TsunamiMapController {
     this.distanceLine = null;
   }
 
-  /**
-   * Inisialisasi Peta Leaflet dengan basemap topografi laut Esri
-   */
+  // Inisialisasi peta Leaflet & layer basemap Esri
   initMap() {
     const indonesiaCenter = [-0.7893, 116.9213];
     const initialZoom = window.innerWidth < 768 ? 4 : 5;
@@ -37,19 +30,19 @@ class TsunamiMapController {
 
     L.control.zoom({ position: 'bottomright' }).addTo(this.map);
 
-    // TILE LAYER 1: Esri World Topo Map (Topografi & Samudera, Bersih & Bebas Watermark)
+    // Basemap 1: Topografi
     const topoTile = L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Topo_Map/MapServer/tile/{z}/{y}/{x}', {
       attribution: '&copy; Esri, USGS, NOAA, DeLorme',
       maxZoom: 18
     });
 
-    // TILE LAYER 2: Esri World Street Map (Batas Wilayah & Pesisir)
+    // Basemap 2: Peta jalan & batas wilayah
     const streetTile = L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Street_Map/MapServer/tile/{z}/{y}/{x}', {
       attribution: '&copy; Esri, HERE, USGS',
       maxZoom: 18
     });
 
-    // TILE LAYER 3: Esri Satellite Imagery (Citra Satelit)
+    // Basemap 3: Citra satelit
     const satTile = L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}', {
       attribution: '&copy; Esri, Maxar, Earthstar',
       maxZoom: 18
@@ -83,9 +76,7 @@ class TsunamiMapController {
     });
   }
 
-  /**
-   * Legenda peta Deep Oceanic (Kontras Tinggi)
-   */
+  // Legenda klasifikasi gelombang & layer peta
   addLegend() {
     const legend = L.control({ position: 'bottomleft' });
 
@@ -127,13 +118,11 @@ class TsunamiMapController {
     legend.addTo(this.map);
   }
 
-  /**
-   * Menginisialisasi dan merender Layer Zona Risiko InaRISK & Shelter TES
-   */
+  // Render layer zona bahaya InaRISK dan marker shelter TES
   initHazardAndShelters() {
     if (!window.TSUNAMI_HAZARD_DATA) return;
 
-    // 1. Render Tempat Evakuasi Sementara (TES)
+    // Marker Tempat Evakuasi Sementara (TES)
     if (window.TSUNAMI_HAZARD_DATA.shelters && this.shelterLayer) {
       this.shelterLayer.clearLayers();
       const shelterIcon = L.divIcon({
@@ -176,7 +165,7 @@ class TsunamiMapController {
       });
     }
 
-    // 2. Render Zona Risiko Bahaya Pesisir (InaRISK)
+    // Poligon & garis zona bahaya pesisir InaRISK
     if (window.TSUNAMI_HAZARD_DATA.zones && this.hazardZonesLayer) {
       this.hazardZonesLayer.clearLayers();
       window.TSUNAMI_HAZARD_DATA.zones.forEach(zone => {
@@ -244,37 +233,33 @@ class TsunamiMapController {
     }
   }
 
-  /**
-   * Warna penanda titik tsunami
-   */
+  // Tentukan warna & ukuran marker berdasarkan tinggi gelombang / korban
   getMarkerColor(event) {
     const height = parseFloat(event.maxWaterHeight) || 0;
     const deaths = parseInt(event.deaths) || 0;
 
     if (height >= 5.0 || deaths >= 100) {
       return {
-        fill: '#dc2626', // Red 600
+        fill: '#dc2626',
         stroke: '#ffffff',
         radius: Math.min(13, Math.max(7, height * 0.4 + 6))
       };
     } else if (height >= 1.0 || deaths > 0) {
       return {
-        fill: '#f59e0b', // Amber 500
+        fill: '#f59e0b',
         stroke: '#ffffff',
         radius: Math.min(10, Math.max(6, height * 0.8 + 5))
       };
     } else {
       return {
-        fill: '#2563eb', // Blue 600 (Biru cerah)
+        fill: '#2563eb',
         stroke: '#ffffff',
         radius: 5.5
       };
     }
   }
 
-  /**
-   * Render seluruh marker kejadian tsunami ke dalam peta dengan tipografi rapi
-   */
+  // Render marker seluruh titik kejadian tsunami ke peta
   renderMarkers(events) {
     this.filteredEvents = events;
     this.markersLayer.clearLayers();
@@ -363,9 +348,7 @@ class TsunamiMapController {
     });
   }
 
-  /**
-   * Menampilkan titik pusat gempa BMKG terkini beserta potensi tsunami dan estimasi tinggi gelombang
-   */
+  // Render marker episentrum gempa BMKG terkini & popup status tsunami
   setBmkgMarker(gempaData) {
     if (this.bmkgMarker) {
       this.map.removeLayer(this.bmkgMarker);
@@ -393,7 +376,7 @@ class TsunamiMapController {
     let bmkgPopup;
 
     if (evalResult.isPotential) {
-      // Icon Peringatan Dini Potensi Tsunami (Merah/Amber Berdenyut Kuat)
+      // Marker merah berkedip untuk gempa berpotensi tsunami
       pulseIcon = L.divIcon({
         className: 'relative flex items-center justify-center',
         html: `
@@ -446,7 +429,7 @@ class TsunamiMapController {
         </div>
       `;
     } else {
-      // Icon Episentrum Gempa BMKG Normal (Cyan / Sky Blue Ring)
+      // Marker biru untuk gempa normal tanpa potensi tsunami
       pulseIcon = L.divIcon({
         className: 'relative flex items-center justify-center',
         html: `
@@ -548,9 +531,7 @@ class TsunamiMapController {
       }, 600);
     }
   }
-  /**
-   * Menampilkan posisi pengguna dan garis ukur jarak langsung ke episentrum BMKG
-   */
+  // Tampilkan posisi pengguna dan garis jarak ke episentrum BMKG
   showUserDistance(userLat, userLng, bmkgLat, bmkgLng, distKm) {
     if (!this.map) return;
 

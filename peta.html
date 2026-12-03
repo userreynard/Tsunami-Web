@@ -10,7 +10,7 @@
   <title>Peta Geospasial Tsunami & Gempa Bumi - Tsunami Indonesia</title>
   <meta name="description" content="Visualisasi geospasial interaktif sebaran titik kejadian tsunami historis dan episentrum gempa bumi terkini BMKG InaTEWS.">
 
-  <!-- Progressive Web App (PWA) Manifest & Icons -->
+  <!-- PWA manifest & ikon -->
   <link rel="manifest" href="manifest.json">
   <link rel="icon" type="image/svg+xml" href="assets/icon-wave.svg">
   <link rel="apple-touch-icon" href="assets/icon-192.png">
@@ -18,22 +18,20 @@
   <!-- Tailwind CSS CDN -->
   <script src="https://cdn.tailwindcss.com"></script>
 
-  <!-- Leaflet.js CSS & JS -->
+  <!-- Library peta Leaflet.js -->
   <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=" crossorigin=""/>
   <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin=""></script>
 
-  <!-- Custom Bright Blue & Solid White Stylesheet -->
+  <!-- Stylesheet utama -->
   <link rel="stylesheet" href="css/style.css">
 </head>
 <body class="bg-[#0b1329] text-slate-100 min-h-screen flex flex-col antialiased selection:bg-blue-600 selection:text-white">
 
-  <!-- ============================================================== -->
-  <!-- NAVBAR UTAMA (#0f172a - WARNA SENADA FOOTER)                   -->
-  <!-- ============================================================== -->
+  <!-- Navbar -->
   <header class="sticky top-0 z-50 bg-[#0f172a] border-b border-slate-800 shadow-md">
     <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-18 py-3.5 flex items-center justify-between">
       
-      <!-- Logo Institusional -->
+      <!-- Logo -->
       <a href="index.html" class="flex items-center gap-3 group">
         <div class="w-10 h-10 rounded-xl bg-blue-600 text-white flex items-center justify-center shadow-sm">
           <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -48,41 +46,38 @@
         </div>
       </a>
 
-      <!-- Navigasi Menu Desktop -->
+      <!-- Menu desktop -->
       <nav class="hidden md:flex items-center gap-6 text-sm font-semibold text-slate-300">
         <a href="index.html" class="hover:text-blue-400 transition">Beranda</a>
         <a href="peta.html" class="text-blue-400 font-bold">Peta Geospasial</a>
         <a href="katalog.html" class="hover:text-blue-400 transition">Katalog Kejadian</a>
-        <a href="simulasi.html" class="hover:text-blue-400 transition">Simulasi &amp; Risiko</a>
         <a href="mitigasi.html" class="hover:text-blue-400 transition">Mitigasi &amp; Edukasi</a>
         <a href="kontak.html" class="ele-btn ele-btn-emergency py-2 px-3.5 text-xs gap-1.5 shadow-md">
+          <span class="w-2 h-2 rounded-full bg-white animate-pulse"></span>
           <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 5a2 2 0 012-2h3.28a1 1 0 01.948.684l1.498 4.493a1 1 0 01-.502 1.21l-2.257 1.13a11.042 11.042 0 005.516 5.516l1.13-2.257a1 1 0 011.21-.502l4.493 1.498a1 1 0 01.684.949V19a2 2 0 01-2 2h-1C9.716 21 3 14.284 3 6V5z"></path></svg>
-          Kontak Darurat
+          <span>Kontak Darurat</span>
         </a>
       </nav>
 
-      <!-- Tombol Mobile Menu -->
+      <!-- Tombol menu mobile -->
       <button id="mobile-menu-btn" class="md:hidden p-2 rounded-lg bg-slate-800 border border-slate-700 text-slate-300 hover:text-white">
         <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16m-7 6h7"></path></svg>
       </button>
     </div>
 
-    <!-- Dropdown Mobile Menu -->
+    <!-- Menu mobile -->
     <div id="mobile-menu" class="hidden md:hidden px-4 pt-2 pb-5 border-t border-slate-800 bg-[#0f172a] space-y-2 text-sm font-semibold">
       <a href="index.html" class="block py-1.5 text-slate-200 hover:text-blue-400">Beranda</a>
       <a href="peta.html" class="block py-1.5 text-blue-400 font-bold">Peta Geospasial</a>
       <a href="katalog.html" class="block py-1.5 text-slate-200 hover:text-blue-400">Katalog Kejadian</a>
-      <a href="simulasi.html" class="block py-1.5 text-slate-200 hover:text-blue-400">Simulasi &amp; Risiko</a>
       <a href="mitigasi.html" class="block py-1.5 text-slate-200 hover:text-blue-400">Mitigasi &amp; Edukasi</a>
       <a href="kontak.html" class="block py-2.5 px-3 rounded-lg text-white bg-red-600 hover:bg-red-700 font-bold text-center mt-2 shadow-xs">Kontak Darurat 24/7</a>
     </div>
   </header>
 
-  <!-- ============================================================== -->
-  <!-- PAGE HEADER BANNER                                             -->
-  <!-- ============================================================== -->
-  <section class="bg-[#0f172a] text-white py-9 border-b border-slate-800">
-    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+  <!-- Header halaman & kontrol cepat peta -->
+  <section class="page-header-ocean text-white py-10 border-b border-slate-800/90 overflow-hidden">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
       <div class="flex flex-col md:flex-row md:items-center justify-between gap-4">
         <div>
           <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-md text-xs font-bold bg-blue-950/80 text-sky-400 border border-blue-800 shadow-xs mb-2">
@@ -91,7 +86,7 @@
           <h1 class="text-2xl sm:text-3xl font-extrabold text-white tracking-tight">
             Peta Geospasial Sebaran Titik Tsunami
           </h1>
-          <p class="text-xs sm:text-sm text-slate-400 mt-1 max-w-2xl">
+          <p class="text-xs sm:text-sm text-slate-200 mt-1 max-w-2xl">
             Visualisasi pemetaan titik kejadian tsunami historis dan episentrum gempa bumi terkini BMKG pada perairan Indonesia dan Samudera Pasifik.
           </p>
         </div>
@@ -116,13 +111,11 @@
     </div>
   </section>
 
-  <!-- ============================================================== -->
-  <!-- MAP SECTION (FULL VIEW)                                        -->
-  <!-- ============================================================== -->
+  <!-- Konten peta interaktif -->
   <section id="map-section" class="py-8 bg-[#0b1329] flex-1">
     <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
       
-      <!-- Banner Pemantauan BMKG -->
+      <!-- Status gempa BMKG -->
       <div id="bmkg-live-card" class="mb-5 ele-card p-4 sm:p-5 bg-slate-800 text-white border border-slate-700 shadow-lg">
         <div class="flex items-center gap-3 text-slate-400 text-sm">
           <div class="w-2.5 h-2.5 rounded-full bg-sky-400 animate-pulse"></div>
@@ -130,7 +123,7 @@
         </div>
       </div>
 
-      <!-- Toolbar Filter Peta (Dark Navy & Slate) -->
+      <!-- Filter wilayah & pencarian peta -->
       <div class="ele-card p-3 mb-4 flex flex-wrap items-center justify-between gap-3 bg-slate-800 border border-slate-700 shadow-md">
         <div class="flex flex-wrap items-center gap-2">
           <button data-region="all" class="filter-btn active" data-active="true">
@@ -154,7 +147,7 @@
         </div>
       </div>
 
-      <!-- Container Peta Layar Lebar -->
+      <!-- Canvas peta Leaflet -->
       <div class="ele-card p-2 bg-slate-800 border border-slate-700 overflow-hidden shadow-lg">
         <div id="map" style="height: 640px;"></div>
       </div>
@@ -171,9 +164,7 @@
     </div>
   </section>
 
-  <!-- ============================================================== -->
-  <!-- FOOTER                                                         -->
-  <!-- ============================================================== -->
+  <!-- Footer -->
   <footer class="bg-[#0f172a] py-8 sm:py-10 text-xs text-slate-400 border-t border-slate-800 shrink-0 safe-pb">
     <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col md:flex-row items-center justify-between gap-6">
       <div class="flex items-center gap-3">
@@ -192,14 +183,14 @@
     </div>
   </footer>
 
-  <!-- Modal Detail Kejadian -->
+  <!-- Modal detail kejadian -->
   <div id="event-detail-modal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-slate-950/80 backdrop-blur-sm">
     <div id="modal-container" class="relative w-full max-w-lg ele-card p-6 border border-slate-700 shadow-2xl overflow-y-auto max-h-[90vh] bg-slate-800 text-white">
       <div id="modal-content"></div>
     </div>
   </div>
 
-  <!-- Database & Scripts -->
+  <!-- Dataset & script kontroler peta -->
   <script src="data/tsunamis.js"></script>
   <script src="data/hazard-zones.js"></script>
   <script src="js/api.js"></script>

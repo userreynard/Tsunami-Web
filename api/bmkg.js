@@ -1,7 +1,4 @@
-/**
- * Vercel Serverless Function: Proxy API BMKG InaTEWS
- * Endpoint: /api/bmkg
- */
+// Serverless proxy untuk API gempa terkini BMKG InaTEWS (/api/bmkg)
 const https = require('https');
 
 module.exports = (req, res) => {

@@ -10,7 +10,7 @@
   <title>Katalog Riwayat Tsunami - Tsunami Indonesia</title>
   <meta name="description" content="Katalog arsip dan dokumentasi kejadian tsunami di Indonesia dan internasional dengan data tanggal kejadian lengkap, kekuatan gempa pemicu, dan ketinggian gelombang.">
 
-  <!-- Progressive Web App (PWA) Manifest & Icons -->
+  <!-- PWA manifest & ikon -->
   <link rel="manifest" href="manifest.json">
   <link rel="icon" type="image/svg+xml" href="assets/icon-wave.svg">
   <link rel="apple-touch-icon" href="assets/icon-192.png">
@@ -18,18 +18,16 @@
   <!-- Tailwind CSS CDN -->
   <script src="https://cdn.tailwindcss.com"></script>
 
-  <!-- Custom Bright Blue & Solid White Stylesheet -->
+  <!-- Stylesheet utama -->
   <link rel="stylesheet" href="css/style.css">
 </head>
 <body class="bg-[#0b1329] text-slate-100 min-h-screen flex flex-col antialiased selection:bg-blue-600 selection:text-white">
 
-  <!-- ============================================================== -->
-  <!-- NAVBAR UTAMA (#0f172a - WARNA SENADA FOOTER)                   -->
-  <!-- ============================================================== -->
+  <!-- Navbar -->
   <header class="sticky top-0 z-50 bg-[#0f172a] border-b border-slate-800 shadow-md">
     <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-18 py-3.5 flex items-center justify-between">
       
-      <!-- Logo Institusional -->
+      <!-- Logo -->
       <a href="index.html" class="flex items-center gap-3 group">
         <div class="w-10 h-10 rounded-xl bg-blue-600 text-white flex items-center justify-center shadow-sm">
           <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -44,61 +42,56 @@
         </div>
       </a>
 
-      <!-- Navigasi Menu Desktop -->
+      <!-- Menu desktop -->
       <nav class="hidden md:flex items-center gap-6 text-sm font-semibold text-slate-300">
         <a href="index.html" class="hover:text-blue-400 transition">Beranda</a>
         <a href="peta.html" class="hover:text-blue-400 transition">Peta Geospasial</a>
         <a href="katalog.html" class="text-blue-400 font-bold">Katalog Kejadian</a>
-        <a href="simulasi.html" class="hover:text-blue-400 transition">Simulasi &amp; Risiko</a>
         <a href="mitigasi.html" class="hover:text-blue-400 transition">Mitigasi &amp; Edukasi</a>
         <a href="kontak.html" class="ele-btn ele-btn-emergency py-2 px-3.5 text-xs gap-1.5 shadow-md">
+          <span class="w-2 h-2 rounded-full bg-white animate-pulse"></span>
           <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 5a2 2 0 012-2h3.28a1 1 0 01.948.684l1.498 4.493a1 1 0 01-.502 1.21l-2.257 1.13a11.042 11.042 0 005.516 5.516l1.13-2.257a1 1 0 011.21-.502l4.493 1.498a1 1 0 01.684.949V19a2 2 0 01-2 2h-1C9.716 21 3 14.284 3 6V5z"></path></svg>
-          Kontak Darurat
+          <span>Kontak Darurat</span>
         </a>
       </nav>
 
-      <!-- Tombol Mobile Menu -->
+      <!-- Tombol menu mobile -->
       <button id="mobile-menu-btn" class="md:hidden p-2 rounded-lg bg-slate-800 border border-slate-700 text-slate-300 hover:text-white">
         <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16m-7 6h7"></path></svg>
       </button>
     </div>
 
-    <!-- Dropdown Mobile Menu -->
+    <!-- Menu mobile -->
     <div id="mobile-menu" class="hidden md:hidden px-4 pt-2 pb-5 border-t border-slate-800 bg-[#0f172a] space-y-2 text-sm font-semibold">
       <a href="index.html" class="block py-1.5 text-slate-200 hover:text-blue-400">Beranda</a>
       <a href="peta.html" class="block py-1.5 text-slate-200 hover:text-blue-400">Peta Geospasial</a>
       <a href="katalog.html" class="block py-1.5 text-blue-400 font-bold">Katalog Kejadian</a>
-      <a href="simulasi.html" class="block py-1.5 text-slate-200 hover:text-blue-400">Simulasi &amp; Risiko</a>
       <a href="mitigasi.html" class="block py-1.5 text-slate-200 hover:text-blue-400">Mitigasi &amp; Edukasi</a>
       <a href="kontak.html" class="block py-2.5 px-3 rounded-lg text-white bg-red-600 hover:bg-red-700 font-bold text-center mt-2 shadow-xs">Kontak Darurat 24/7</a>
     </div>
   </header>
 
-  <!-- ============================================================== -->
-  <!-- PAGE HEADER BANNER                                             -->
-  <!-- ============================================================== -->
-  <section class="bg-[#0f172a] text-white py-10 border-b border-slate-800">
-    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+  <!-- Header halaman -->
+  <section class="page-header-ocean text-white py-12 border-b border-slate-800/90 overflow-hidden">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
       <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-md text-xs font-bold bg-blue-950/80 text-sky-400 border border-blue-800 shadow-xs mb-3">
         Arsip Terpadu NOAA NCEI &amp; BMKG
       </span>
       <h1 class="text-3xl sm:text-4xl font-extrabold text-white tracking-tight">
         Katalog Riwayat Kejadian Tsunami
       </h1>
-      <p class="text-xs sm:text-base text-slate-400 mt-2 max-w-3xl leading-relaxed">
+      <p class="text-xs sm:text-base text-slate-200 mt-2 max-w-3xl leading-relaxed">
         Pusat dokumentasi peristiwa tsunami di wilayah perairan Indonesia dan internasional. Dilengkapi tanggal kejadian lengkap, kekuatan gempa pemicu, estimasi tinggi gelombang, dan dampak korban jiwa.
       </p>
     </div>
   </section>
 
-  <!-- ============================================================== -->
-  <!-- KATALOG KEJADIAN SECTION                                       -->
-  <!-- ============================================================== -->
+  <!-- Daftar katalog kejadian -->
   <section class="py-12 bg-[#0b1329] flex-1">
     <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
       
-      <!-- Toolbar Filter & Pencarian -->
-      <div class="ele-card p-4 mb-8 flex flex-col md:flex-row md:items-center justify-between gap-4 bg-slate-800/90 border border-slate-700">
+      <!-- Filter wilayah, jenis pemicu & pencarian -->
+      <div class="ele-card p-4 mb-8 flex flex-col lg:flex-row lg:items-center justify-between gap-3.5 bg-slate-800/90 border border-slate-700">
         <div class="flex flex-wrap items-center gap-2">
           <button data-region="all" class="filter-btn active" data-active="true">
             Semua Kejadian
@@ -114,14 +107,27 @@
           </button>
         </div>
 
-        <div class="relative w-full md:w-80">
-          <input type="text" id="search-input" placeholder="Cari wilayah, tanggal, tahun, atau mekanisme..." 
-                 class="ele-input w-full pl-9 pr-4 py-2 text-xs text-white placeholder-slate-400 font-medium bg-slate-900 border-slate-700 focus:border-sky-500">
-          <svg class="w-4 h-4 text-slate-400 absolute left-3 top-2.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"></path></svg>
+        <div class="flex flex-col sm:flex-row items-stretch sm:items-center gap-2.5 w-full lg:w-auto">
+          <select id="cause-filter" aria-label="Filter jenis pemicu tsunami"
+                  class="ele-input px-3 py-2 text-xs text-white font-medium bg-slate-900 border-slate-700 focus:border-sky-500 sm:w-56 cursor-pointer">
+            <option value="all">Semua Jenis Pemicu</option>
+            <option value="earthquake">Gempa Bumi Tektonik</option>
+            <option value="earthquake-landslide">Gempa &amp; Longsoran Bawah Laut</option>
+            <option value="volcanic">Aktivitas Vulkanik / Gunung Api</option>
+            <option value="landslide">Longsoran Bawah Laut</option>
+            <option value="meteo">Meteotsunami</option>
+            <option value="other">Lainnya / Tidak Diketahui</option>
+          </select>
+
+          <div class="relative w-full sm:w-64 lg:w-72">
+            <input type="text" id="search-input" placeholder="Cari wilayah, tanggal, atau tahun..." 
+                   class="ele-input w-full pl-9 pr-4 py-2 text-xs text-white placeholder-slate-400 font-medium bg-slate-900 border-slate-700 focus:border-sky-500">
+            <svg class="w-4 h-4 text-slate-400 absolute left-3 top-2.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"></path></svg>
+          </div>
         </div>
       </div>
 
-      <!-- Informasi Status Filter -->
+      <!-- Jumlah hasil filter -->
       <div class="mb-6 flex items-center justify-between text-xs text-slate-400">
         <span id="search-result-count" class="font-semibold text-slate-200">Memuat data kejadian tsunami...</span>
         <a href="peta.html" class="inline-flex items-center gap-1.5 text-sky-400 font-bold hover:underline">
@@ -130,7 +136,7 @@
         </a>
       </div>
 
-      <!-- Grid Kartu Kejadian Tsunami -->
+      <!-- Grid kartu kejadian -->
       <div id="event-list-container" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6 mb-10">
         <div class="col-span-full text-center py-20">
           <div class="w-8 h-8 border-3 border-blue-600 border-t-transparent rounded-full animate-spin mx-auto mb-3"></div>
@@ -138,15 +144,15 @@
         </div>
       </div>
 
-      <!-- Navigasi Halaman Kotak (Slide 1 2 3 4 5...) -->
+      <!-- Paginasi katalog -->
       <div id="pagination-wrapper" class="pt-4 pb-10 border-t border-slate-800">
         <div class="flex flex-col sm:flex-row items-center justify-between gap-4">
-          <!-- Keterangan Rentang Arsip Aktif -->
+          <!-- Info rentang data aktif -->
           <div id="pagination-info" class="text-xs text-slate-400 font-medium text-center sm:text-left">
             Menampilkan data kejadian tsunami
           </div>
 
-          <!-- Kotak Nomor Halaman (1 2 3 4 5...) -->
+          <!-- Tombol halaman -->
           <div id="pagination-container" class="flex flex-wrap items-center justify-center gap-1.5 sm:gap-2"></div>
         </div>
       </div>
@@ -154,9 +160,7 @@
     </div>
   </section>
 
-  <!-- ============================================================== -->
-  <!-- FOOTER                                                         -->
-  <!-- ============================================================== -->
+  <!-- Footer -->
   <footer class="bg-[#0f172a] py-8 sm:py-10 text-xs text-slate-400 border-t border-slate-800 shrink-0 safe-pb">
     <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col md:flex-row items-center justify-between gap-6">
       <div class="flex items-center gap-3">
@@ -175,14 +179,14 @@
     </div>
   </footer>
 
-  <!-- Modal Detail Kejadian -->
+  <!-- Modal detail kejadian -->
   <div id="event-detail-modal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-black/75 backdrop-blur-xs">
     <div id="modal-container" class="relative w-full max-w-lg ele-card p-6 border border-slate-700 shadow-2xl overflow-y-auto max-h-[90vh] bg-slate-800 text-slate-100">
       <div id="modal-content"></div>
     </div>
   </div>
 
-  <!-- Database & Scripts -->
+  <!-- Dataset & script aplikasi -->
   <script src="data/tsunamis.js"></script>
   <script src="js/api.js"></script>
   <script src="js/app.js"></script>
