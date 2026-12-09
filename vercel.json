@@ -2,6 +2,12 @@
   "$schema": "https://openapi.vercel.sh/vercel.json",
   "framework": null,
   "outputDirectory": ".",
-  "cleanUrls": true,
-  "trailingSlash": false
+  "cleanUrls": false,
+  "trailingSlash": false,
+  "rewrites": [
+    { "source": "/peta", "destination": "/peta.html" },
+    { "source": "/katalog", "destination": "/katalog.html" },
+    { "source": "/mitigasi", "destination": "/mitigasi.html" },
+    { "source": "/kontak", "destination": "/kontak.html" }
+  ]
 }
